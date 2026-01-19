@@ -33,9 +33,9 @@
             <div class="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 flex items-center justify-between">
                 <!-- Text -->
                 <div>
-                    <p class="text-sm text-neutral-500 dark:text-neutral-400">Total Menu</p>
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">Best Sellers</p>
                     <h2 class="mt-2 text-3xl font-bold text-neutral-900 dark:text-neutral-100">
-                        Salted Caramel
+                        Matcha Latte
                     </h2>
                 </div>
             
@@ -51,7 +51,7 @@
             <div class="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 flex items-center justify-between">
                 <!-- Text -->
                 <div>
-                    <p class="text-sm text-neutral-500 dark:text-neutral-400">Total Menu</p>
+                    <p class="text-sm text-neutral-500 dark:text-neutral-400">Categories</p>
                     <h2 class="mt-2 text-3xl font-bold text-neutral-900 dark:text-neutral-100">
                         {{ $categories->count() }}
                     </h2>
@@ -78,7 +78,7 @@
                         Add New Menu
                     </h2>
 
-                    <form action="{{ route('products.store') }}" method="POST" class="grid gap-6 md:grid-cols-2">
+                    <form action="{{ route('products.store') }}" enctype="multipart/form-data" method="POST" class="grid gap-6 md:grid-cols-2">
                         @csrf
 
                         <!-- Dish Name -->
@@ -139,6 +139,24 @@
                             @enderror
                         </div>
 
+                        <div class="sm:col-span-1">
+                            <label class="mb-1 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                Product Photo (Optional)
+                            </label>
+                            <input
+                                type="file"
+                                name="photo"
+                                accept="image/jpeg,image/png,image/jpg"
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-1.5 text-sm file:mr-4 file:rounded-md file:border-0 file:bg-blue-50 file:py-1 file:text-sm file:font-mediumn file:text-blue-700 hover:file:bg-blue-100 dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100 dark:file:bg-blue-900/20 dark:file:text-blue-400"
+                            >
+                            <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                                JPG, PNG or JPEG. Max 2MB.
+                            </p>
+                            @error('photo')
+                                <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message}}</p>
+                            @enderror
+                        </div>
+
                         <div class="md:col-span-2">
                             <button type="submit"
                                     class="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-medium text-white shadow-sm
@@ -146,6 +164,85 @@
                                 Add Dish
                             </button>
                         </div>
+                    </form>
+                </div>
+
+                <div class="mb-10 rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-700 dark:bg-neutral-800">
+
+                    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+                            Search & Filter Products
+                        </h2>
+
+                        <form method="GET" action="{{ route('products.export') }}">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <input type="hidden" name="category_filter" value="{{ request('category_filter') }}">
+
+                            <button type="submit"
+                                class="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700">
+                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                Export PDF
+                            </button>
+                        </form>
+                    </div>
+
+                    <form action="{{ route('dashboard') }}" method="GET"
+                        class="grid grid-cols-1 gap-4 md:grid-cols-3">
+
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                Search Product
+                            </label>
+                            <input
+                                type="text"
+                                name="search"
+                                value="{{ request('search') }}"
+                                placeholder="Search by name"
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm
+                                    focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20
+                                    dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100"
+                            >
+                        </div>
+
+                        <div>
+                            <label class="mb-2 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                                Filter by Category
+                            </label>
+                            <select
+                                name="category_filter"
+                                class="w-full rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm
+                                    focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20
+                                    dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100"
+                            >
+                                <option value="">All Categories</option>
+                                @foreach($categories as $category)
+                                    <option value="{{ $category->id }}"
+                                        {{ request('category_filter') == $category->id ? 'selected' : '' }}>
+                                        {{ $category->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="flex items-end gap-2">
+                            <button
+                                type="submit"
+                                class="flex-1 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700">
+                                Apply Filters
+                            </button>
+
+                            <a
+                                href="{{ route('dashboard') }}"
+                                class="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium
+                                    text-neutral-700 transition hover:bg-neutral-100
+                                    dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-700">
+                                Clear
+                            </a>
+                        </div>
+
                     </form>
                 </div>
 
@@ -160,6 +257,7 @@
                             <thead>
                                 <tr class="bg-neutral-100 dark:bg-neutral-900/40 border-b border-neutral-300 dark:border-neutral-700">
                                     <th class="px-4 py-3 text-sm font-semibold text-neutral-700 text-center">#</th>
+                                    <th class="px-4 py-3 text-sm font-semibold text-neutral-700 text-center">Photo</th>
                                     <th class="px-4 py-3 text-sm font-semibold text-neutral-700 text-center">Menu</th>
                                     <th class="px-4 py-3 text-sm font-semibold text-neutral-700 text-center">Category</th>
                                     <th class="px-4 py-3 text-sm font-semibold text-neutral-700 text-center">Price</th>
@@ -172,6 +270,19 @@
                                 @forelse($products as $item)
                                     <tr class="transition hover:bg-neutral-50 dark:hover:bg-neutral-800/60 dark:text-neutral-100" id="menu-row-{{ $item->id }}">
                                         <td class="px-4 py-3 text-center text-sm text-neutral-600 dark:text-neutral-200">{{ $loop->iteration }}</td>
+                                        <td class="px-4 py-3">
+                                            @if($item->photo)
+                                                <img
+                                                    src="{{ Storage::url($item->photo) }}"
+                                                    alt="{{ $item->name }}"
+                                                    class="h-12 w-12 rounded-lg object-cover ring-2 ring-neutral-100 dark:ring-neutral-700"
+                                                >
+                                            @else
+                                                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500">
+                                                    {{ strtoupper(substr(trim($item->name), 0, 2)) }}
+                                                </div>
+                                            @endif
+                                        </td>
                                         <td class="px-4 py-3 text-center text-sm text-neutral-700 dark:text-neutral-100">{{ $item->name }}</td>
                                         <td class="px-4 py-3 text-center text-sm text-neutral-600 dark:text-neutral-200">{{ $item->category->name ?? 'N/A' }}</td>
                                         <td class="px-4 py-3 text-center text-sm font-medium text-neutral-700 dark:text-neutral-100">
@@ -182,7 +293,7 @@
                                         </td>
 
                                         <td class="px-4 py-3 text-center text-sm">
-                                            <button onclick="editDish({{ $item->id }}, '{{ addslashes($item->name) }}', '{{ $item->category_id }}', '{{ $item->price }}', '{{ addslashes($item->description) }}')"
+                                            <button onclick="editDish({{ $item->id }}, '{{ addslashes($item->name) }}', '{{ $item->category_id }}', '{{ $item->price }}', '{{ addslashes($item->description) }}', '{{ $item->photo }}')"
                                                     class="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
                                                 Edit
                                             </button>
@@ -227,7 +338,7 @@
                 Edit Dish
             </h2>
 
-            <form id="editDishForm" method="POST">
+            <form id="editDishForm" enctype="multipart/form-data" method="POST">
                 @csrf
                 @method('PUT')
 
@@ -270,6 +381,25 @@
                                          dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100"></textarea>
                     </div>
 
+                    <div id="currentPhotoPreview" class="sm:col-span-2"></div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium mb-1">Update Product Image</label>
+                        <input
+                            type="file"
+                            id="edit_photo"
+                            name="photo"
+                            accept="image/jpeg,image/png,image/jpg"
+                            class="w-full rounded-lg border border-neutral-600 bg-neutral-800 px-4 py-2 text-sm text-neutral-100
+                                file:mr-4 file:rounded-md file:border-0 file:bg-blue-600
+                                file:px-4 file:py-1.5 file:text-sm file:font-medium file:text-white
+                                hover:file:bg-blue-700"
+                        >
+                        <p class="mt-1 text-xs text-neutral-400">
+                            Leave empty to keep current image. JPG, PNG or JPEG. Max 2MB.
+                        </p>
+                    </div>
+
                 </div>
 
                 <div class="mt-6 flex justify-end gap-3">
@@ -291,7 +421,7 @@
     </div>
 
     <script>
-        function editDish(id, name, category_id, price, description) {
+        function editDish(id, name, category_id, price, description, photo) {
             document.getElementById('editDishModal').classList.remove('hidden');
             document.getElementById('editDishModal').classList.add('flex');
 
@@ -301,6 +431,25 @@
             document.getElementById('edit_category').value = category_id;
             document.getElementById('edit_price').value = price;
             document.getElementById('edit_description').value = description || '';
+
+            const currentPhotoPreview = document.getElementById('currentPhotoPreview');
+            if (photo) {
+                currentPhotoPreview.innerHTML = `
+                    <div class="flex items-center gap-3 rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+                        <img src="/storage/${photo}" alt="${name}" class="h-16 w-16 rounded-full object-cover">
+                        <div>
+                            <p class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Current Photo</p>
+                            <p class="text-xs text-neutral-500 dark:text-neutral-400">Upload new photo to replace</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                currentPhotoPreview.innerHTML = `
+                    <div class="rounded-lg border border-dashed border-neutral-300 p-4 text-center dark:border-neutral-600">
+                        <p class="text-sm text-neutral-500 dark:text-neutral-400">No photo uploaded</p>
+                    </div>
+                `;
+            }
         }
 
         function closeEditDishModal() {
